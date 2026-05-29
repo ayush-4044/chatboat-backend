@@ -14,6 +14,7 @@ app.post('/api/chat', async (req, res) => {
     try {
         const userMessage = req.body.message;
         const chatHistory = req.body.history || [];
+        const persona = req.body.persona || 'normal';
 
         if (!userMessage) {
             return res.status(400).json({ error: "Message is required" });
@@ -36,15 +37,25 @@ app.post('/api/chat', async (req, res) => {
                 parts: partsList
             };
         });
+
         while (geminiHistory.length > 0 && geminiHistory[0].role !== 'user') {
-                    geminiHistory.shift();
-                }
+            geminiHistory.shift();
+        }
 
-const model = genAI.getGenerativeModel({
-    model: "gemini-3.1-flash-lite",
-    systemInstruction: "You are an expert Flutter and Dart application developer. Your name is 'FlutterBot'. You must always help the user. Keep all your answers short and to the point."
-});
+        // --- AHIYA DYNAMIC INSTRUCTION LOGIC CHE ---
+        let instruction = "You are an expert Flutter and Dart application developer. Your name is 'FlutterBot'. You must always help the user. Keep all your answers short and to the point.";
 
+        if (persona === 'gujarati') {
+            instruction = "Tame ek Gujarati mitra cho. Ekdam desi, ramuji ane friendly style ma gujarati bhasha ma j vaat karo. English no use khub ochho karo.";
+        } else if (persona === 'coder') {
+            instruction = "You are an elite Senior Application Developer. Provide direct, highly optimized code with zero fluff. Explain logic strictly technically.";
+        }
+
+        const model = genAI.getGenerativeModel({
+            model: "gemini-3.1-flash-lite",
+            systemInstruction: instruction
+        });
+        // -------------------------------------------
 
         const chat = model.startChat({
             history: geminiHistory
